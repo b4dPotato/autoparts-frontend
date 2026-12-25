@@ -3,7 +3,7 @@ import 'server-only';
 import {randomUUID} from 'node:crypto';
 import {and, eq, sql} from 'drizzle-orm';
 import type {EventRequest, HeartbeatRequest, SessionRequest} from '@/lib/tracking/contracts';
-import {contactEventTypes, directContactEventTypes} from '@/lib/tracking/contracts';
+import {contactEventTypes, directContactEventTypes} from '@/lib/tracking/events';
 import {getDatabase} from '@/server/db/client';
 import {sessions, trackingEvents, visitors} from '@/server/db/schema';
 import {getSessionTiming, isSessionActive} from './lifecycle';

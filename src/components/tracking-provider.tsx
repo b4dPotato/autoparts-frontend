@@ -2,7 +2,7 @@
 
 import {usePathname} from 'next/navigation';
 import {useEffect, useRef} from 'react';
-import {trackingEventTypes, type TrackingEventType} from '@/lib/tracking/contracts';
+import {trackingEventTypes, type TrackingEventType} from '@/lib/tracking/events';
 import {
   initializeTracking,
   sendHeartbeat,

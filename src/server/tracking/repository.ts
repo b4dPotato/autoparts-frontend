@@ -24,7 +24,7 @@ import {
   sum,
   type SQL
 } from 'drizzle-orm';
-import {contactEventTypes} from '@/lib/tracking/contracts';
+import {contactEventTypes} from '@/lib/tracking/events';
 import {getDatabase} from '@/server/db/client';
 import {leads, sessions, trackingEvents, visitors} from '@/server/db/schema';
 

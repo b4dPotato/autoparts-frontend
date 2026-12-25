@@ -1,9 +1,7 @@
 'use client';
 
-import type {
-  EventRequest,
-  TrackingEventType
-} from '@/lib/tracking/contracts';
+import type {EventRequest} from './contracts';
+import type {TrackingEventType} from './events';
 
 type SessionResult = {ok: true; created: boolean} | {ok: false};
 

@@ -8,6 +8,11 @@ import {TrackingProvider} from '@/components/tracking-provider';
 import {getLocaleMessages} from '@/i18n/messages';
 import {isLocale, locales, type Locale} from '@/i18n/routing';
 
+const googleTag = {
+  src: `https://www.googletagmanager.com/gtag/js?id=${adsId}`,
+  fetchPriority: 'low'
+} as const;
+
 type LocaleLayoutProps = {
   children: React.ReactNode;
   params: Promise<{
@@ -77,6 +82,7 @@ export default async function LocaleLayout({children, params}: LocaleLayoutProps
   return (
     <html lang={locale} data-scroll-behavior="smooth">
       <head>
+        <link rel="preconnect" href="https://www.googletagmanager.com" />
         <Script id="gtag-init" strategy="beforeInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
@@ -91,10 +97,7 @@ export default async function LocaleLayout({children, params}: LocaleLayoutProps
             ${gaId ? "gtag('config', '" + gaId + "');" : ''}
           `}
         </Script>
-        <Script
-          src={`https://www.googletagmanager.com/gtag/js?id=${adsId}`}
-          strategy="lazyOnload"
-        />
+        <Script {...googleTag} strategy="afterInteractive" />
       </head>
       <body>
         <TrackingProvider />

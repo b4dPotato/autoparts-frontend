@@ -1,4 +1,4 @@
-import {contactEventTypes, type TrackingEventType} from './contracts';
+import {contactEventTypes, type TrackingEventType} from './events';
 
 type ConversionType = typeof contactEventTypes[number];
 export const adsId = 'AW-18266849083';
