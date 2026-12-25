@@ -95,7 +95,7 @@ export function LandingPage({ locale, messages, showLeadForm }: LandingPageProps
   const t = messages;
 
   return (
-    <ContactProvider showLeadForm={showLeadForm}>
+    <ContactProvider locale={locale} copy={t.contact} showLeadForm={showLeadForm}>
       <div className="mobile-contact-bar-space min-h-screen overflow-hidden bg-ink text-white">
         <Header locale={locale} messages={t} />
         <main>
@@ -105,7 +105,7 @@ export function LandingPage({ locale, messages, showLeadForm }: LandingPageProps
           <Categories messages={t} />
           <NewAndUsedParts messages={t} />
           <BudgetOptions messages={t} />
-          <HowItWorks messages={t} showLeadForm={showLeadForm} />
+          <HowItWorks locale={locale} messages={t} showLeadForm={showLeadForm} />
           <Faq messages={t} />
           <FinalCta messages={t} />
         </main>
@@ -121,6 +121,7 @@ function Header({ locale, messages }: LocalizedContentProps) {
     <header className="scroll-lock-compensated fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-[#05080d]/82 shadow-[0_18px_60px_rgba(0,0,0,0.22)] backdrop-blur-md">
       <div className="mx-auto flex h-20 w-full max-w-7xl items-center justify-between px-5 sm:px-6 lg:px-8">
         <Link
+          prefetch={false}
           href={`/${locale}`}
           data-track="navigation_click"
           data-track-label="header-logo"
@@ -132,7 +133,7 @@ function Header({ locale, messages }: LocalizedContentProps) {
             alt=""
             width={210}
             height={52}
-            priority
+            loading="eager"
             sizes="(min-width: 1024px) 210px, (min-width: 640px) 190px, 150px"
             style={{ width: "clamp(150px, 16vw, 210px)", height: "auto" }}
             className="object-contain"
@@ -283,7 +284,8 @@ function HeroMotionLayer({
         src={src}
         alt=""
         fill
-        priority={priority}
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : "low"}
         sizes="100vw"
         className="hero-motion-image object-cover"
       />
@@ -506,8 +508,9 @@ function Categories({ messages }: { messages: AppMessages }) {
                     src={image}
                     alt=""
                     fill
-                    loading={index < 4 ? "eager" : "lazy"}
-                    sizes="(min-width: 1024px) 25vw, (min-width: 430px) 50vw, 100vw"
+                    loading="lazy"
+                    fetchPriority="low"
+                    sizes="(min-width: 1280px) 300px, (min-width: 768px) calc(25vw - 24px), calc(50vw - 26px)"
                     className="category-catalog-card__image object-cover transition duration-500 ease-out group-hover:scale-105"
                   />
                   <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent_52%,rgba(5,8,13,0.54)_100%)]" />
@@ -597,13 +600,7 @@ function NewAndUsedParts({ messages }: { messages: AppMessages }) {
   );
 }
 
-function HowItWorks({
-  messages,
-  showLeadForm,
-}: {
-  messages: AppMessages;
-  showLeadForm: boolean;
-}) {
+function HowItWorks({locale, messages, showLeadForm}: LandingPageProps) {
   return (
     <section
       id="how-it-works"
@@ -651,7 +648,7 @@ function HowItWorks({
               </p>
             </div>
             <div className="mt-7 rounded-2xl border border-white/10 bg-[#08111b] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] lg:mt-0 lg:p-6">
-              <ContactRequestForm idPrefix="inline-contact" />
+              <ContactRequestForm locale={locale} copy={messages.contact.form} idPrefix="inline-contact" />
             </div>
           </div>
         ) : null}

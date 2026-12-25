@@ -1,7 +1,8 @@
 'use client';
 
 import {CheckCircle2, LoaderCircle, Send} from 'lucide-react';
-import {useLocale, useTranslations} from 'next-intl';
+import type {AppMessages} from '@/i18n/messages';
+import type {Locale} from '@/i18n/routing';
 import {type FormEvent, useRef, useState} from 'react';
 import {reportConversion} from '@/lib/tracking/conversions';
 import {initializeTracking} from '@/lib/tracking/client';
@@ -14,15 +15,15 @@ const inputClassName =
   'mt-1.5 w-full rounded-xl border border-white/10 bg-black/20 px-3.5 py-3 text-base text-white outline-none transition placeholder:text-slate-600 hover:border-white/20 focus:border-gold/70 focus:ring-2 focus:ring-gold/15 disabled:cursor-not-allowed disabled:opacity-60';
 
 type ContactRequestFormProps = {
+  copy: AppMessages['contact']['form'];
+  locale: Locale;
   idPrefix?: string;
 };
 
 export function ContactRequestForm({
-  idPrefix = 'contact'
-}: ContactRequestFormProps = {}) {
+  copy, locale, idPrefix = 'contact'
+}: ContactRequestFormProps) {
   const attempt = useRef<{payload: string; id: string | undefined} | null>(null);
-  const t = useTranslations('contact.form');
-  const locale = useLocale();
   const formId = `${idPrefix}-request-form`;
   const vinId = `${idPrefix}-vin`;
   const vinErrorId = `${idPrefix}-vin-error`;
@@ -44,7 +45,7 @@ export function ContactRequestForm({
     const errors: FieldErrors = {};
 
     if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) {
-      errors.vin = t('errors.vin');
+      errors.vin = copy.errors.vin;
     }
 
     const phoneDigits = contactValue.replace(/\D/g, '');
@@ -54,11 +55,11 @@ export function ContactRequestForm({
       phoneDigits.length < 7 ||
       phoneDigits.length > 15
     ) {
-      errors.contactValue = t('errors.contactValue');
+      errors.contactValue = copy.errors.contactValue;
     }
 
     if (description.length > 1000) {
-      errors.description = t('errors.description');
+      errors.description = copy.errors.description;
     }
 
     return {vin, contactValue, description, errors};
@@ -129,10 +130,10 @@ export function ContactRequestForm({
           <CheckCircle2 aria-hidden="true" className="h-6 w-6" />
         </span>
         <h3 className="mt-4 text-lg font-semibold text-white">
-          {t('successTitle')}
+          {copy.successTitle}
         </h3>
         <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-300">
-          {t('successText')}
+          {copy.successText}
         </p>
       </div>
     );
@@ -145,7 +146,7 @@ export function ContactRequestForm({
       <input name="website" type="text" hidden tabIndex={-1} autoComplete="off" />
       <div>
         <label htmlFor={vinId} className="text-sm font-semibold text-white">
-          {t('vinLabel')}
+          {copy.vinLabel}
         </label>
         <input
           id={vinId}
@@ -158,7 +159,7 @@ export function ContactRequestForm({
           aria-invalid={Boolean(fieldErrors.vin)}
           aria-describedby={fieldErrors.vin ? vinErrorId : undefined}
           className={`${inputClassName} font-mono uppercase tracking-[0.08em]`}
-          placeholder={t('vinPlaceholder')}
+          placeholder={copy.vinPlaceholder}
           onInput={(event) => {
             event.currentTarget.value = event.currentTarget.value.toUpperCase();
             if (fieldErrors.vin) {
@@ -178,7 +179,7 @@ export function ContactRequestForm({
           htmlFor={contactId}
           className="text-sm font-semibold text-white"
         >
-          {t('contactLabel')}
+          {copy.contactLabel}
         </label>
         <input
           id={contactId}
@@ -193,7 +194,7 @@ export function ContactRequestForm({
             fieldErrors.contactValue ? contactErrorId : undefined
           }
           className={inputClassName}
-          placeholder={t('contactPlaceholder')}
+          placeholder={copy.contactPlaceholder}
           onInput={() => {
             if (fieldErrors.contactValue) {
               setFieldErrors((current) => ({
@@ -216,9 +217,9 @@ export function ContactRequestForm({
             htmlFor={descriptionId}
             className="text-sm font-semibold text-white"
           >
-            {t('descriptionLabel')}
+            {copy.descriptionLabel}
           </label>
-          <span className="text-xs text-slate-500">{t('optional')}</span>
+          <span className="text-xs text-slate-500">{copy.optional}</span>
         </div>
         <textarea
           id={descriptionId}
@@ -231,7 +232,7 @@ export function ContactRequestForm({
             fieldErrors.description ? descriptionErrorId : undefined
           }
           className={`${inputClassName} resize-y`}
-          placeholder={t('descriptionPlaceholder')}
+          placeholder={copy.descriptionPlaceholder}
           onInput={() => {
             if (fieldErrors.description) {
               setFieldErrors((current) => ({
@@ -256,7 +257,7 @@ export function ContactRequestForm({
           className="mt-4 rounded-xl border border-rose-400/20 bg-rose-400/[0.07] px-3.5 py-3 text-sm leading-5 text-rose-200"
           role="alert"
         >
-          {t('errors.submit')}
+          {copy.errors.submit}
         </p>
       ) : null}
 
@@ -270,7 +271,7 @@ export function ContactRequestForm({
         ) : (
           <Send aria-hidden="true" className="h-5 w-5" />
         )}
-        {isSubmitting ? t('submitting') : t('submit')}
+        {isSubmitting ? copy.submitting : copy.submit}
       </button>
     </form>
   );

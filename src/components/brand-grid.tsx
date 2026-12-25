@@ -108,7 +108,8 @@ function BrandGroup({
                   alt={brand.name}
                   width={150}
                   height={64}
-                  sizes="(min-width: 640px) 180px, 50vw"
+                  fetchPriority="low"
+                  sizes="(min-width: 640px) 190px, (min-width: 430px) 164px, calc(50vw - 50px)"
                   className={`h-14 w-full max-w-[164px] object-contain transition duration-300 group-hover:scale-[1.04] sm:h-16 sm:max-w-[190px] ${logoTreatmentClass(brand)}`}
                 />
                 <span className="mt-2 text-sm font-medium leading-tight text-white sm:text-base">

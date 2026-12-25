@@ -1,5 +1,4 @@
 import type {Metadata} from 'next';
-import {NextIntlClientProvider} from 'next-intl';
 import {notFound} from 'next/navigation';
 import Script from 'next/script';
 import {adsId, gaId} from '@/lib/tracking/conversions';
@@ -75,8 +74,6 @@ export default async function LocaleLayout({children, params}: LocaleLayoutProps
     notFound();
   }
 
-  const messages = getLocaleMessages(locale as Locale);
-
   return (
     <html lang={locale} data-scroll-behavior="smooth">
       <head>
@@ -96,14 +93,12 @@ export default async function LocaleLayout({children, params}: LocaleLayoutProps
         </Script>
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${adsId}`}
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
       </head>
       <body>
-        <NextIntlClientProvider locale={locale} messages={messages}>
-          <TrackingProvider />
-          {children}
-        </NextIntlClientProvider>
+        <TrackingProvider />
+        {children}
       </body>
     </html>
   );

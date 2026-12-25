@@ -23,6 +23,7 @@ export function LanguageSwitcher({ariaLabel, locale}: LanguageSwitcherProps) {
       {locales.map((item, index) => (
         <Link
           key={item}
+          prefetch={false}
           href={`/${item}`}
           className={`language-switcher__item ${index === activeIndex ? 'language-switcher__item--active' : ''}`}
           aria-current={item === locale ? 'page' : undefined}
