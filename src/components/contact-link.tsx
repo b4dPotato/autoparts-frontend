@@ -6,13 +6,7 @@ import {
   type ReactNode
 } from 'react';
 import {trackElementEvent} from '@/lib/tracking/client';
-import type {TrackingEventType} from '@/lib/tracking/contracts';
-
-declare global {
-  interface Window {
-    gtag_report_conversion?: (url?: string) => boolean;
-  }
-}
+import {contactType, reportConversion} from '@/lib/tracking/conversions';
 
 type ContactLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   href: string;
@@ -25,31 +19,28 @@ export function ContactLink({
   onClick,
   ...props
 }: ContactLinkProps) {
-  function getEventType(): TrackingEventType {
-    if (href.startsWith('tel:')) return 'phone_click';
-    if (href.startsWith('viber:')) return 'viber_click';
-    if (href.includes('t.me/')) return 'telegram_click';
-    if (href.includes('wa.me/')) return 'whatsapp_click';
-    return 'outbound_click';
-  }
-
-  function reportConversion(event: MouseEvent<HTMLAnchorElement>) {
+  function handleClick(event: MouseEvent<HTMLAnchorElement>) {
     onClick?.(event);
+    if (event.defaultPrevented) return;
 
-    if (event.defaultPrevented) {
-      return;
-    }
+    const type = contactType(href);
+    const result = trackElementEvent(type, event.currentTarget);
+    if (type === 'outbound_click') return;
 
-    trackElementEvent(getEventType(), event.currentTarget);
+    const delivery = result.then(async response => {
+      if (response) reportConversion(type, (await response.json()).conversionId);
+    }).catch(() => undefined);
 
-    if (!window.gtag_report_conversion) return;
-
+    // Keep native app links, modifier keys and new tabs under browser control.
+    if (!href.startsWith('https:') || event.currentTarget.target === '_blank' ||
+        event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     event.preventDefault();
-    window.gtag_report_conversion(href);
+    void Promise.race([delivery, new Promise(resolve => setTimeout(resolve, 900))])
+      .then(() => window.location.assign(href));
   }
 
   return (
-    <a href={href} onClick={reportConversion} {...props}>
+    <a href={href} onClick={handleClick} {...props}>
       {children}
     </a>
   );

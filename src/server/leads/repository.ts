@@ -6,6 +6,7 @@ import type {ContactRequestInput} from '@/lib/contact/contracts';
 import {getDatabase} from '@/server/db/client';
 import {leads, visitors} from '@/server/db/schema';
 import {
+  eventWrites,
   getActiveSession,
   isValidTrackingId
 } from '@/server/tracking/service';
@@ -38,6 +39,18 @@ async function resolveVisitorId(
   return visitor?.id ?? null;
 }
 
+export async function findSavedRequest(input: ContactRequestInput) {
+  if (!input.requestId) return;
+  const [saved] = await getDatabase().select({
+    leadId: leads.id, emailStatus: leads.emailStatus, conversionId: leads.conversionId
+  }).from(leads).where(and(
+    eq(leads.requestId, input.requestId), eq(leads.vin, input.vin),
+    eq(leads.contactMethod, input.preferredContact), eq(leads.contactValue, input.contactValue),
+    sql`${leads.description} is not distinct from ${input.description}`
+  )).limit(1);
+  return saved;
+}
+
 export async function createLead(
   input: ContactRequestInput,
   trackingCookies: TrackingCookies,
@@ -48,10 +61,11 @@ export async function createLead(
   const visitorId = await resolveVisitorId(session, trackingCookies.visitorId);
   const id = randomUUID();
 
-  const [lead] = await db
+  const insert = db
     .insert(leads)
     .values({
       id,
+      requestId: input.requestId,
       visitorId,
       sessionId: session?.id ?? null,
       vin: input.vin,
@@ -69,6 +83,15 @@ export async function createLead(
     })
     .returning();
 
+  const [lead] = session
+    ? (await db.batch([insert, ...eventWrites(session, {
+        type: 'form_submit',
+        path: input.path,
+        targetType: 'form',
+        targetId: 'contact-request-form',
+        metadata: {contactMethod: input.preferredContact}
+      }, now)]))[0]
+    : await insert;
   if (!lead) throw new Error('Lead was not created');
   return lead;
 }

@@ -11,7 +11,7 @@ import {
   parseTrackingBody,
   TrackingRequestError
 } from '@/server/tracking/request';
-import {recordTrackingEvent} from '@/server/tracking/service';
+import {findSavedRequest} from '@/server/leads/repository';
 import {securityEvent} from '@/server/security/events';
 import {consume, release} from '@/server/security/limits';
 
@@ -31,6 +31,10 @@ export async function POST(request: NextRequest) {
       securityEvent('contact.rejected');
       throw new TrackingRequestError(400, 'Invalid contact request');
     }
+    if (input.requestId) {
+      const saved = await findSavedRequest(input);
+      if (saved) return NextResponse.json({ok: true, ...saved});
+    }
     const fingerprint = JSON.stringify([input.vin, input.preferredContact,
       input.contactValue, input.description]);
     if (!await consume('duplicate', fingerprint)) {
@@ -46,24 +50,8 @@ export async function POST(request: NextRequest) {
       await release('duplicate', fingerprint);
       throw error;
     });
-    if (lead.sessionId) {
-      try {
-        await recordTrackingEvent(lead.sessionId, {
-          type: 'form_submit',
-          path: input.path,
-          targetType: 'form',
-          targetId: 'contact-request-form',
-          metadata: {contactMethod: input.preferredContact}
-        });
-      } catch (error) {
-        if (process.env.NODE_ENV !== 'production') {
-          console.error('Contact submission tracking failed', error);
-        }
-      }
-    }
-
     return NextResponse.json(
-      {ok: true, leadId: lead.id, emailStatus},
+      {ok: true, leadId: lead.id, conversionId: lead.conversionId, emailStatus},
       {status: 201}
     );
   } catch (error) {

@@ -22,6 +22,7 @@ page.on('response', (response) => {
 });
 
 try {
+  await page.route('https://www.googletagmanager.com/**', route => route.abort());
   const initialSessionResponse = page.waitForResponse(
     (response) =>
       response.url().endsWith('/api/tracking/session') && response.status() === 200
@@ -32,9 +33,7 @@ try {
   );
   const initialSessionResult = await (await initialSessionResponse).json();
 
-  await page.evaluate(() => {
-    window.gtag_report_conversion = () => false;
-  });
+  await page.route('https://t.me/**', route => route.fulfill({status: 204}));
   await page.locator('.cta-pulse-glow').first().click();
   await page.locator('.contact-dialog-content a[href*="t.me/"]').click();
 

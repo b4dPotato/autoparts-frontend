@@ -20,6 +20,31 @@ Database credentials are only read by `src/server/db/client.ts`. Never import
 that module into a client component and never expose `DATABASE_URL` through a
 `NEXT_PUBLIC_*` variable.
 
+## Conversion rollout
+
+Apply 0008_conversion_identity before deploying the client and API together.
+The legacy Ads label remains enabled. Each NEXT_PUBLIC_ADS_*_LABEL in
+.env.example takes just the label from a distinct website conversion in the
+same Ads account. Leave these secondary during comparison and check campaign
+goals. Do not sum old and new actions or import the same GA events into Ads.
+Rebuild after changing public variables. Clear the new labels to roll back.
+
+Only set NEXT_PUBLIC_GA4_MEASUREMENT_ID after confirming stream ownership.
+Check outbound and form auto-measurement are off, including automatic user
+data collection. Verify in Tag Assistant with synthetic data before release.
+The previously embedded G-Q38XFFSC6K is unverified and has no default here.
+GA receives telegram_click, viber_click, whatsapp_click, phone_click and
+generate_lead. Ads receives opaque transaction IDs, never the session cookie.
+
+All clicks are recorded. The first update per session/channel wins the
+conversion token under PostgreSQL row locking. New form requests use a
+unique requestId retained during retries and a separate conversion token.
+A retry with matching data returns the stored receipt without a second email.
+Dispatch is browser best-effort. A DB record is not a Google delivery receipt.
+Dashboard channels use session start dates, saved leads use submission dates.
+Suspected automation is an agent-string heuristic on new sessions only.
+No requests or conversions are excluded by this flag.
+
 ## Environment
 
 Copy `.env.example` to `.env.local` and configure:

@@ -2,6 +2,7 @@ import type {Metadata} from 'next';
 import {NextIntlClientProvider} from 'next-intl';
 import {notFound} from 'next/navigation';
 import Script from 'next/script';
+import {adsId, gaId} from '@/lib/tracking/conversions';
 import '../globals.css';
 import {siteConfig} from '@/config/site';
 import {TrackingProvider} from '@/components/tracking-provider';
@@ -79,46 +80,24 @@ export default async function LocaleLayout({children, params}: LocaleLayoutProps
   return (
     <html lang={locale} data-scroll-behavior="smooth">
       <head>
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-Q38XFFSC6K"
-          strategy="afterInteractive"
-        />
-        <Script id="gtag-init" strategy="afterInteractive">
+        <Script id="gtag-init" strategy="beforeInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
+            window.gtag = function(){ window.dataLayer.push(arguments); };
             gtag('js', new Date());
-            gtag('config', 'G-Q38XFFSC6K');
-            gtag('config', 'AW-18266849083');
+            gtag('set', {
+              page_location: location.origin + '/${locale}',
+              page_referrer: '',
+              allow_enhanced_conversions: false
+            });
+            gtag('config', '${adsId}');
+            ${gaId ? "gtag('config', '" + gaId + "');" : ''}
           `}
         </Script>
-        <Script id="gtag-contact-conversion" strategy="afterInteractive">
-          {`
-            function gtag_report_conversion(url) {
-              var navigated = false;
-              var callback = function () {
-                if (!navigated && typeof url !== 'undefined') {
-                  navigated = true;
-                  window.location.href = url;
-                }
-              };
-
-              if (typeof gtag !== 'function') {
-                callback();
-                return false;
-              }
-
-              gtag('event', 'conversion', {
-                'send_to': 'AW-18266849083/VFvmCKCq8swcELv-p4ZE',
-                'event_callback': callback,
-                'event_timeout': 2000
-              });
-
-              window.setTimeout(callback, 2100);
-              return false;
-            }
-          `}
-        </Script>
+        <Script
+          src={`https://www.googletagmanager.com/gtag/js?id=${adsId}`}
+          strategy="afterInteractive"
+        />
       </head>
       <body>
         <NextIntlClientProvider locale={locale} messages={messages}>

@@ -70,6 +70,7 @@ export const sessions = pgTable(
     pageViews: integer('page_views').notNull().default(0),
     clickCount: integer('click_count').notNull().default(0),
     eventCount: integer('event_count').notNull().default(0),
+    channelConversions: jsonb('channel_conversions').$type<Record<string, string>>().notNull().default({}),
     converted: boolean('converted').notNull().default(false),
     conversionType: varchar('conversion_type', {length: 64}),
     botStatus: varchar('bot_status', {length: 32}),
@@ -134,6 +135,8 @@ export const leads = pgTable(
   'leads',
   {
     id: uuid('id').primaryKey(),
+    requestId: uuid('request_id').unique(),
+    conversionId: uuid('conversion_id').defaultRandom().notNull(),
     requestNumber: bigserial('request_number', {mode: 'number'})
       .notNull()
       .unique(),

@@ -9,3 +9,5 @@ qa/
 
 dist/
 coverage/
+
+.vercel/

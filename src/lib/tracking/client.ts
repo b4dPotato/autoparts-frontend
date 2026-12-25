@@ -89,9 +89,9 @@ async function sendWithSession(
   path: string,
   body: unknown,
   retry = true
-): Promise<boolean> {
+): Promise<Response | null> {
   const session = await initializeTracking();
-  if (!session.ok) return false;
+  if (!session.ok) return null;
 
   try {
     const response = await postTracking(path, body);
@@ -100,19 +100,19 @@ async function sendWithSession(
       sessionRequest = null;
       sessionReady = false;
       const replacement = await initializeTracking(true);
-      return replacement.ok ? sendWithSession(path, body, false) : false;
+      return replacement.ok ? sendWithSession(path, body, false) : null;
     }
 
-    return response.ok;
+    return response.ok ? response : null;
   } catch {
-    return false;
+    return null;
   }
 }
 
 export function trackEvent(
   event: Omit<EventRequest, 'path'> & {path?: string}
 ) {
-  void sendWithSession('/api/tracking/event', {
+  return sendWithSession('/api/tracking/event', {
     ...event,
     path: event.path ?? getSafePath()
   });
@@ -134,7 +134,7 @@ export function trackElementEvent(
   const anchor = element.closest<HTMLAnchorElement>('a');
   const text = element.textContent?.replace(/\s+/g, ' ').trim().slice(0, 256);
 
-  trackEvent({
+  return trackEvent({
     type,
     targetType: element.tagName.toLowerCase().slice(0, 64),
     targetText: text || null,

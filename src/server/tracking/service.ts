@@ -19,6 +19,11 @@ const clickEventTypes = new Set([
 ]);
 const conversionEventTypes = new Set<string>(contactEventTypes);
 
+export function classifyAgent(agent: string | null) {
+  if (!agent || !/bot|spider|crawler|headless|lighthouse|preview|slurp|facebookexternalhit/i.test(agent)) return {};
+  return {botStatus: 'suspected', botReasons: ['automated_user_agent']};
+}
+
 export type RequestMetadata = {
   ip: string | null;
   userAgent: string | null;
@@ -120,6 +125,7 @@ export async function resolveTrackingSession(
     utmCampaign: attribution.utmCampaign,
     utmTerm: attribution.utmTerm,
     utmContent: attribution.utmContent,
+    ...classifyAgent(requestMetadata.userAgent),
     ...requestMetadata
   };
 
@@ -234,6 +240,21 @@ export async function recordTrackingEvent(
   }
 
   const db = getDatabase();
+  const token = randomUUID();
+  const direct = directContactEventTypes.some(type => type === event.type);
+  const writes = eventWrites(session, event, now, direct ? token : undefined);
+  const [, [row]] = await db.batch([...writes]);
+  return {conversionId: direct && row?.channels[event.type] === token ? token : undefined};
+}
+
+// Compose with the lead insert in the same Neon transaction.
+export function eventWrites(
+  session: NonNullable<Awaited<ReturnType<typeof getActiveSession>>>,
+  event: EventRequest,
+  now: Date,
+  token?: string
+) {
+  const db = getDatabase();
   const isClick = clickEventTypes.has(event.type);
   const isConversion = conversionEventTypes.has(event.type);
   const {durationMs} = getSessionTiming(
@@ -242,7 +263,7 @@ export async function recordTrackingEvent(
     session.activeDurationMs
   );
 
-  await db.batch([
+  return [
     db.insert(trackingEvents).values({
       id: randomUUID(),
       sessionId: session.id,
@@ -262,18 +283,18 @@ export async function recordTrackingEvent(
         pageViews: event.type === 'page_view' ? sql`${sessions.pageViews} + 1` : undefined,
         clickCount: isClick ? sql`${sessions.clickCount} + 1` : undefined,
         eventCount: sql`${sessions.eventCount} + 1`,
+        // PostgreSQL re-evaluates this update under the row lock. Existing keys win.
+        channelConversions: token
+          ? sql`jsonb_build_object(${event.type}::text, ${token}::text) || ${sessions.channelConversions}`
+          : undefined,
         converted: isConversion ? true : undefined,
         conversionType: isConversion
           ? sql`coalesce(${sessions.conversionType}, ${event.type})`
           : undefined,
         updatedAt: now
       })
-      .where(eq(sessions.id, session.id)),
-    db
-      .update(visitors)
-      .set({lastSeenAt: now})
-      .where(eq(visitors.id, session.visitorId))
-  ]);
-
-  return true;
+      .where(eq(sessions.id, session.id))
+      .returning({channels: sessions.channelConversions}),
+    db.update(visitors).set({lastSeenAt: now}).where(eq(visitors.id, session.visitorId))
+  ] as const;
 }

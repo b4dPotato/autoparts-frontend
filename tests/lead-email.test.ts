@@ -10,6 +10,8 @@ vi.mock('server-only', () => ({}));
 
 const lead: Lead = {
   id: '10000000-0000-4000-8000-000000000001',
+  requestId: null,
+  conversionId: crypto.randomUUID(),
   requestNumber: 12,
   visitorId: '20000000-0000-4000-8000-000000000002',
   sessionId: '30000000-0000-4000-8000-000000000003',

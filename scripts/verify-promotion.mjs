@@ -15,6 +15,7 @@ const initial =
   await sql`select data from promotions where id = 'featured-parts'`;
 const browser = await chromium.launch({channel: 'chrome', headless: true});
 const context = await browser.newContext();
+await context.route('https://www.googletagmanager.com/**', route => route.abort());
 const page = await context.newPage();
 const events = [];
 const errors = [];
@@ -126,7 +127,7 @@ try {
       await expect(dialog.locator(`a[href^="${href}"]`)).toBeVisible();
     }
     await page.evaluate(() => {
-      window.gtag_report_conversion = () => false;
+      document.addEventListener('click', event => event.preventDefault(), {once: true});
     });
     await dialog.locator('a[href^="tel:"]').click();
     if (verifyTracking) {

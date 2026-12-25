@@ -2,7 +2,8 @@
 
 import {CheckCircle2, LoaderCircle, Send} from 'lucide-react';
 import {useLocale, useTranslations} from 'next-intl';
-import {type FormEvent, useState} from 'react';
+import {type FormEvent, useRef, useState} from 'react';
+import {reportConversion} from '@/lib/tracking/conversions';
 import {initializeTracking} from '@/lib/tracking/client';
 
 type FieldErrors = Partial<
@@ -19,6 +20,7 @@ type ContactRequestFormProps = {
 export function ContactRequestForm({
   idPrefix = 'contact'
 }: ContactRequestFormProps = {}) {
+  const attempt = useRef<{payload: string; id: string | undefined} | null>(null);
   const t = useTranslations('contact.form');
   const locale = useLocale();
   const formId = `${idPrefix}-request-form`;
@@ -80,12 +82,17 @@ export function ContactRequestForm({
     setStatus('submitting');
 
     try {
-      await initializeTracking();
+      const payload = JSON.stringify([values.vin, values.contactValue, values.description]);
+      if (attempt.current?.payload !== payload) {
+        attempt.current = {payload, id: crypto.randomUUID?.()};
+      }
+      await Promise.race([initializeTracking(), new Promise(resolve => setTimeout(resolve, 1200))]);
       const response = await fetch('/api/contact', {
         method: 'POST',
         credentials: 'same-origin',
         headers: {'content-type': 'application/json'},
         body: JSON.stringify({
+          requestId: attempt.current.id,
           vin: values.vin,
           website: formData.get('website') ?? '',
           preferredContact: 'phone',
@@ -98,9 +105,12 @@ export function ContactRequestForm({
 
       if (!response.ok) throw new Error('Contact request failed');
 
+      const saved = await response.json();
+      if (saved.ok !== true || !saved.leadId) throw new Error('Missing saved request');
+      attempt.current = null;
       setStatus('success');
       try {
-        window.gtag_report_conversion?.();
+        reportConversion('form_submit', saved.conversionId);
       } catch {
         // Analytics must never turn a successfully stored request into an error.
       }

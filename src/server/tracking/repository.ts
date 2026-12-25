@@ -26,7 +26,7 @@ import {
 } from 'drizzle-orm';
 import {contactEventTypes} from '@/lib/tracking/contracts';
 import {getDatabase} from '@/server/db/client';
-import {sessions, trackingEvents, visitors} from '@/server/db/schema';
+import {leads, sessions, trackingEvents, visitors} from '@/server/db/schema';
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -138,6 +138,10 @@ async function getSummaryAggregate(filters: TrackingFilters) {
   const db = getDatabase();
   const [summary] = await db
     .select({
+      noViews: sql<number>`count(*) filter (where ${sessions.pageViews} = 0)`,
+      suspected: sql<number>`count(*) filter (where ${sessions.botStatus} = 'suspected')`,
+      repeatIds: sql<number>`count(${sessions.gclid}) - count(distinct ${sessions.gclid})`,
+      median: sql<number>`percentile_disc(0.5) within group (order by ${sessions.activeDurationMs})`,
       totalSessions: count(sessions.id),
       uniqueVisitors: countDistinct(sessions.visitorId),
       googleAdsSessions: sql<number>`count(*) filter (where ${adsCondition()})`,
@@ -155,7 +159,8 @@ async function getSummaryAggregate(filters: TrackingFilters) {
 async function getContactDistribution(filters: TrackingFilters) {
   const db = getDatabase();
   const rows = await db
-    .select({type: trackingEvents.type, count: count(trackingEvents.id)})
+    .select({type: trackingEvents.type, count: count(trackingEvents.id),
+      unique: countDistinct(trackingEvents.sessionId)})
     .from(trackingEvents)
     .innerJoin(sessions, eq(trackingEvents.sessionId, sessions.id))
     .where(
@@ -168,14 +173,17 @@ async function getContactDistribution(filters: TrackingFilters) {
   const counts = Object.fromEntries(
     contactEventTypes.map((type) => [type, 0])
   ) as Record<(typeof contactEventTypes)[number], number>;
+  const unique = {...counts};
   for (const row of rows) {
-    if (row.type in counts) counts[row.type as keyof typeof counts] = Number(row.count);
+    const type = row.type as keyof typeof counts;
+    counts[type] = Number(row.count);
+    unique[type] = Number(row.unique);
   }
-  return counts;
+  return {counts, unique};
 }
 
 export async function getTrackingSummary(filters: TrackingFilters = {}) {
-  const [summary, contactsByType] = await Promise.all([
+  const [summary, {counts: contactsByType, unique}] = await Promise.all([
     getSummaryAggregate(filters),
     getContactDistribution(filters)
   ]);
@@ -187,6 +195,11 @@ export async function getTrackingSummary(filters: TrackingFilters = {}) {
   );
   return {
     totalSessions,
+    unique,
+    median: Number(summary?.median ?? 0),
+    noViews: Number(summary?.noViews ?? 0),
+    suspected: Number(summary?.suspected ?? 0),
+    repeatIds: Number(summary?.repeatIds ?? 0),
     uniqueVisitors: Number(summary?.uniqueVisitors ?? 0),
     googleAdsSessions: Number(summary?.googleAdsSessions ?? 0),
     averageSessionDurationMs: Number(summary?.averageSessionDurationMs ?? 0),
@@ -247,22 +260,35 @@ async function getSourceDistribution(filters: TrackingFilters) {
     else 'Direct'
   end`;
   const rows = await db
-    .select({source, count: count(sessions.id)})
+    .select({source, count: count(sessions.id),
+      converted: sql<number>`count(*) filter (where ${sessions.converted})`})
     .from(sessions)
     .where(buildSessionConditions(filters))
     .groupBy(source)
     .orderBy(desc(count(sessions.id)));
-  return rows.map((row) => ({name: row.source, value: Number(row.count)}));
+  return rows.map((row) => ({name: row.source, value: Number(row.count), converted: Number(row.converted)}));
 }
 
 export async function getTrackingDashboardData(filters: TrackingFilters = {}) {
-  const [summary, trend, sources] = await Promise.all([
+  const db = getDatabase();
+  const multi = db.select({id: sessions.id}).from(sessions)
+    .innerJoin(trackingEvents, eq(trackingEvents.sessionId, sessions.id))
+    .where(and(buildSessionConditions(filters), inArray(trackingEvents.type, [...contactEventTypes])))
+    .groupBy(sessions.id).having(sql`count(distinct ${trackingEvents.type}) > 1`).as('multi');
+  const [summary, trend, sources, [channels], [requests]] = await Promise.all([
     getTrackingSummary(filters),
     getTrafficTrend(filters),
-    getSourceDistribution(filters)
+    getSourceDistribution(filters),
+    db.select({total: count()}).from(multi),
+    db.select({total: count(), linked: count(leads.sessionId)}).from(leads)
+      .where(and(filters.from && gte(leads.createdAt, filters.from),
+        filters.to && lte(leads.createdAt, filters.to)))
   ]);
   return {
     summary,
+    multiChannel: channels.total,
+    saved: requests.total,
+    unlinked: requests.total - requests.linked,
     trend,
     sources,
     contacts: [
