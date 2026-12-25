@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 export async function POST(request: NextRequest) {
   try {
     assertTrackingOrigin(request);
-    const event = await parseTrackingBody(request, eventRequestSchema);
+    const event = await parseTrackingBody(request, eventRequestSchema, 'event');
     const recorded = await recordTrackingEvent(
       request.cookies.get(SESSION_COOKIE_NAME)?.value,
       event

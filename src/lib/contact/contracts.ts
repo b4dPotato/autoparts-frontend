@@ -30,6 +30,7 @@ const pagePathSchema = z
 export const contactRequestSchema = z
   .object({
     vin: vinSchema,
+    website: z.string().max(256).optional(),
     preferredContact: z.enum(contactMethods),
     contactValue: z.string().trim().min(3).max(128),
     description: z.string().trim().max(1000).nullable(),

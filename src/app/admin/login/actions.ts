@@ -2,39 +2,28 @@
 
 import {headers} from 'next/headers';
 import {redirect} from 'next/navigation';
-import {setAdminSession, verifyAdminPassword} from '@/server/admin/auth';
-import {
-  canAttemptAdminLogin,
-  clearAdminLoginFailures,
-  recordFailedAdminLogin
-} from '@/server/admin/rate-limit';
-
-function loginKey(requestHeaders: Headers) {
-  const forwarded =
-    requestHeaders.get('x-vercel-forwarded-for') ??
-    requestHeaders.get('x-forwarded-for') ??
-    requestHeaders.get('x-real-ip') ??
-    'unknown';
-  return forwarded.split(',')[0]!.trim().slice(0, 64);
-}
+import {setAdminSession} from '@/server/admin/auth';
+import {verifyCredentials} from '@/server/admin/credentials';
+import {consume, release} from '@/server/security/limits';
+import {securityEvent} from '@/server/security/events';
+import {getClientIp} from '@/server/security/client-ip';
 
 export async function loginAction(formData: FormData) {
-  const requestHeaders = await headers();
-  const key = loginKey(requestHeaders);
-
-  if (!canAttemptAdminLogin(key)) {
+  const identity = getClientIp(await headers()) ?? 'unknown';
+  if (!await consume('login', identity)) {
+    securityEvent('login.throttled');
     redirect('/admin/login?error=rate-limited');
   }
-
-  const supplied = formData.get('password');
-  const password = typeof supplied === 'string' ? supplied.slice(0, 1024) : '';
-
-  if (!verifyAdminPassword(password)) {
-    recordFailedAdminLogin(key);
+  const password = formData.get('password');
+  const code = formData.get('code');
+  if (typeof password !== 'string' ||
+      !await verifyCredentials(password, typeof code === 'string' ? code.trim() : '')) {
+    securityEvent('login.denied');
     redirect('/admin/login?error=invalid');
   }
 
-  clearAdminLoginFailures(key);
   await setAdminSession();
+  await release('login', identity);
+  securityEvent('login.success');
   redirect('/admin');
 }

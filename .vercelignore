@@ -1,0 +1,13 @@
+.env*
+.git/
+.github/
+.pnpm-store/
+.firebase/
+.next/
+out/
+qa/
+coverage/
+node_modules/
+*.tsbuildinfo
+*.log
+*.dpapi

@@ -3,6 +3,8 @@ import 'server-only';
 import type {NextRequest} from 'next/server';
 import {ZodError, type ZodType} from 'zod';
 import {parseAllowedTrackingOrigins} from '@/lib/tracking/origin';
+import {getClientIp} from '@/server/security/client-ip';
+import {consume} from '@/server/security/limits';
 
 const MAX_BODY_BYTES = 8 * 1024;
 
@@ -56,11 +58,12 @@ export function assertTrackingOrigin(request: NextRequest) {
 export async function parseTrackingBody<T>(
   request: NextRequest,
   schema: ZodType<T>,
+  scope: 'session' | 'event' | 'heartbeat' | 'contact',
   invalidPayloadMessage = 'Invalid tracking payload'
 ): Promise<T> {
   const contentType = request.headers.get('content-type')?.toLowerCase() ?? '';
 
-  if (!contentType.startsWith('application/json')) {
+  if (contentType.split(';')[0]?.trim() !== 'application/json') {
     throw new TrackingRequestError(415, 'JSON content type required');
   }
 
@@ -104,7 +107,11 @@ export async function parseTrackingBody<T>(
   }
 
   try {
-    return schema.parse(JSON.parse(new TextDecoder().decode(body)));
+    const input = schema.parse(JSON.parse(new TextDecoder().decode(body)));
+    if (!await consume(scope, getRequestIp(request) ?? 'unknown')) {
+      throw new TrackingRequestError(429, 'Too many requests');
+    }
+    return input;
   } catch (error) {
     if (error instanceof SyntaxError || error instanceof ZodError) {
       throw new TrackingRequestError(400, invalidPayloadMessage);
@@ -115,17 +122,7 @@ export async function parseTrackingBody<T>(
 }
 
 export function getRequestIp(request: NextRequest) {
-  const forwardedFor =
-    request.headers.get('x-vercel-forwarded-for') ??
-    request.headers.get('x-forwarded-for') ??
-    request.headers.get('x-real-ip');
-
-  if (!forwardedFor) {
-    return null;
-  }
-
-  const value = forwardedFor.split(',')[0]?.trim();
-  return value ? value.slice(0, 64) : null;
+  return getClientIp(request.headers);
 }
 
 export function getHeaderValue(

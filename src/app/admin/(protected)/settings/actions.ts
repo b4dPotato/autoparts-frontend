@@ -1,11 +1,13 @@
 'use server';
 
 import {revalidatePath} from 'next/cache';
-import {requireAdminSession} from '@/server/admin/auth';
+import {limitAdminMutation, requireAdminSession} from '@/server/admin/auth';
+import {securityEvent} from '@/server/security/events';
 import {setLeadEmailNotificationsEnabled} from '@/server/settings/feature-flags';
 
 export async function updateLeadEmailNotificationsAction(formData: FormData) {
   await requireAdminSession();
+  await limitAdminMutation();
 
   const value = formData.get('enabled');
   if (value !== 'true' && value !== 'false') {
@@ -13,6 +15,7 @@ export async function updateLeadEmailNotificationsAction(formData: FormData) {
   }
 
   await setLeadEmailNotificationsEnabled(value === 'true');
+  securityEvent('notifications.changed');
   revalidatePath('/admin/settings');
   revalidatePath('/[locale]', 'page');
 }
@@ -22,6 +25,7 @@ export async function updatePromotionAction(
   formData: FormData,
 ) {
   await requireAdminSession();
+  await limitAdminMutation();
   const {promotionSchema} = await import('@/lib/promotions/contracts');
   const {getPromotion, savePromotion} =
     await import('@/server/settings/promotion');
@@ -87,6 +91,7 @@ export async function updatePromotionAction(
           'Please complete all language fields and respect the field length limits.',
       };
     await savePromotion(result.data);
+    securityEvent('promotion.changed');
     revalidatePath('/admin/settings');
     revalidatePath('/[locale]', 'page');
     return {ok: true, message: 'Promotion saved.'};

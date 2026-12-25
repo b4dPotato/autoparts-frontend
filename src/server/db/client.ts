@@ -11,10 +11,11 @@ export function getDatabase(): NeonHttpDatabase<typeof schema> {
     return database;
   }
 
-  const databaseUrl = process.env.DATABASE_URL;
+  const databaseUrl = process.env.RUNTIME_DATABASE_URL ||
+    (process.env.VERCEL_ENV !== 'production' ? process.env.DATABASE_URL : undefined);
 
   if (!databaseUrl) {
-    throw new Error('DATABASE_URL is not configured');
+    throw new Error('Runtime database is not configured');
   }
 
   database = drizzle(neon(databaseUrl), {schema});

@@ -12,6 +12,18 @@ import {
   varchar
 } from 'drizzle-orm/pg-core';
 
+export const securityLimits = pgTable('security_limits', {
+  key: varchar('key', {length: 64}).primaryKey(),
+  hits: integer('hits').notNull(),
+  expiresAt: timestamp('expires_at', {withTimezone: true}).notNull()
+}, table => [index('security_limits_expiry').on(table.expiresAt)]);
+
+export const adminSessions = pgTable('admin_sessions', {
+  digest: varchar('digest', {length: 64}).primaryKey(),
+  expiresAt: timestamp('expires_at', {withTimezone: true}).notNull(),
+  lastSeenAt: timestamp('last_seen_at', {withTimezone: true}).defaultNow().notNull()
+});
+
 export type TrackingMetadataValue = string | number | boolean | null;
 export type TrackingMetadata = Record<string, TrackingMetadataValue>;
 

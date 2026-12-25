@@ -1,5 +1,6 @@
 import {redirect} from 'next/navigation';
-import {isAdminAuthenticated, isAdminConfigured} from '@/server/admin/auth';
+import {isAdminAuthenticated} from '@/server/admin/auth';
+import {isAdminConfigured, requiresOtp} from '@/server/admin/credentials';
 import {loginAction} from './actions';
 
 export const dynamic = 'force-dynamic';
@@ -16,12 +17,9 @@ export default async function AdminLoginPage({searchParams}: LoginPageProps) {
     ? parameters.error[0]
     : parameters.error;
   const configured = isAdminConfigured();
-  const message =
-    error === 'rate-limited'
-      ? 'Too many attempts. Try again in 15 minutes.'
-      : error === 'invalid'
-        ? 'Incorrect password.'
-        : null;
+  let message = null;
+  if (error === 'rate-limited') message = 'Too many attempts. Try again in 15 minutes.';
+  if (error === 'invalid') message = 'Incorrect sign-in credentials.';
 
   return (
     <main className="flex min-h-screen items-center justify-center px-5 py-12">
@@ -36,8 +34,7 @@ export default async function AdminLoginPage({searchParams}: LoginPageProps) {
 
         {!configured ? (
           <div className="mt-6 rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm leading-6 text-amber-100">
-            Admin access is not configured. Set <code>ADMIN_PASSWORD</code> and a
-            32+ character <code>ADMIN_SESSION_SECRET</code> on the server.
+            Admin access is not configured.
           </div>
         ) : null}
 
@@ -60,6 +57,20 @@ export default async function AdminLoginPage({searchParams}: LoginPageProps) {
               className="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-base text-white outline-none transition focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 disabled:cursor-not-allowed disabled:opacity-50"
             />
           </label>
+          {requiresOtp() && (
+            <label className="block text-sm font-medium text-slate-200">
+              Authenticator code
+              <input
+                name="code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                required
+                className="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-base text-white outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20"
+              />
+            </label>
+          )}
           <button
             type="submit"
             disabled={!configured}

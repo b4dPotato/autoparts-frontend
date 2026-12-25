@@ -67,7 +67,8 @@ export function ContactRequestForm({
     if (status === 'submitting') return;
 
     const form = event.currentTarget;
-    const values = validate(new FormData(form));
+    const formData = new FormData(form);
+    const values = validate(formData);
 
     if (Object.keys(values.errors).length > 0) {
       setFieldErrors(values.errors);
@@ -86,6 +87,7 @@ export function ContactRequestForm({
         headers: {'content-type': 'application/json'},
         body: JSON.stringify({
           vin: values.vin,
+          website: formData.get('website') ?? '',
           preferredContact: 'phone',
           contactValue: values.contactValue,
           description: values.description || null,
@@ -130,6 +132,7 @@ export function ContactRequestForm({
 
   return (
     <form id={formId} noValidate onSubmit={submitRequest}>
+      <input name="website" type="text" hidden tabIndex={-1} autoComplete="off" />
       <div>
         <label htmlFor={vinId} className="text-sm font-semibold text-white">
           {t('vinLabel')}

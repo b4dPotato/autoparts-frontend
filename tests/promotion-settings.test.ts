@@ -1,4 +1,3 @@
-import {promotionSchema} from '../src/lib/promotions/contracts';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {defaultPromotion} from '../src/lib/promotions/default';
 
@@ -6,14 +5,13 @@ vi.mock('server-only', () => ({}));
 vi.mock('@/server/settings/feature-flags', () => ({
   setLeadEmailNotificationsEnabled: vi.fn(),
 }));
-vi.mock('@/lib/promotions/contracts', () => ({promotionSchema}));
 const mocks = vi.hoisted(() => ({
   auth: vi.fn(),
   read: vi.fn(),
   save: vi.fn(),
   revalidate: vi.fn(),
 }));
-vi.mock('@/server/admin/auth', () => ({requireAdminSession: mocks.auth}));
+vi.mock('@/server/admin/auth', () => ({requireAdminSession: mocks.auth, limitAdminMutation: vi.fn()}));
 vi.mock('@/server/settings/promotion', () => ({
   getPromotion: mocks.read,
   savePromotion: mocks.save,

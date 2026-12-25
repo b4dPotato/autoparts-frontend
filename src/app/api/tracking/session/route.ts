@@ -20,7 +20,7 @@ export const dynamic = 'force-dynamic';
 export async function POST(request: NextRequest) {
   try {
     assertTrackingOrigin(request);
-    const attribution = await parseTrackingBody(request, sessionRequestSchema);
+    const attribution = await parseTrackingBody(request, sessionRequestSchema, 'session');
     const result = await resolveTrackingSession(
       request.cookies.get(VISITOR_COOKIE_NAME)?.value,
       request.cookies.get(SESSION_COOKIE_NAME)?.value,

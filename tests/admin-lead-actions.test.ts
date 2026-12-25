@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@/server/admin/auth', () => ({
+  limitAdminMutation: vi.fn(),
   requireAdminSession: mocks.requireAdminSession
 }));
 

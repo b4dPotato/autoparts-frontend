@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 export async function POST(request: NextRequest) {
   try {
     assertTrackingOrigin(request);
-    const heartbeat = await parseTrackingBody(request, heartbeatRequestSchema);
+    const heartbeat = await parseTrackingBody(request, heartbeatRequestSchema, 'heartbeat');
     const recorded = await recordHeartbeat(
       request.cookies.get(SESSION_COOKIE_NAME)?.value,
       heartbeat

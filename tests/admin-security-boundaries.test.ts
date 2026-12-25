@@ -1,16 +1,19 @@
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {afterAll, beforeEach, describe, expect, it, vi} from 'vitest';
-import {createAdminSessionToken} from '../src/server/admin/session-token';
 
 const mocks = vi.hoisted(() => ({
   cookieGet: vi.fn(),
   cookieSet: vi.fn(),
   cookies: vi.fn(),
-  redirect: vi.fn()
+  redirect: vi.fn(),
+  registerSession: vi.fn(),
+  revokeSession: vi.fn(),
+  touchSession: vi.fn()
 }));
 
 vi.mock('server-only', () => ({}));
+vi.mock('../src/server/admin/session-store', () => mocks);
 vi.mock('next/headers', () => ({cookies: mocks.cookies}));
 vi.mock('next/navigation', () => ({redirect: mocks.redirect}));
 
@@ -18,6 +21,7 @@ import {
   ADMIN_COOKIE_NAME,
   ADMIN_COOKIE_PATH,
   clearAdminSession,
+  setAdminSession,
   requireAdminSession
 } from '../src/server/admin/auth';
 
@@ -57,11 +61,15 @@ describe('admin authorization boundary', () => {
   });
 
   it('allows an intact, unexpired admin session', async () => {
-    const token = createAdminSessionToken(secret);
+    await setAdminSession();
+    const token = mocks.registerSession.mock.calls[0][0];
+    mocks.touchSession.mockResolvedValue(true);
     mocks.cookieGet.mockReturnValue({name: ADMIN_COOKIE_NAME, value: token});
 
     await expect(requireAdminSession()).resolves.toBeUndefined();
     expect(mocks.redirect).not.toHaveBeenCalled();
+    mocks.touchSession.mockResolvedValue(false);
+    await expect(requireAdminSession()).rejects.toThrow('redirect:/admin/login');
   });
 
   it('guards every sensitive admin Server Component before its data read', () => {
@@ -102,7 +110,9 @@ describe('admin authorization boundary', () => {
 
 describe('admin logout cookie', () => {
   it('expires the same path-scoped cookie that login creates', async () => {
+    mocks.cookieGet.mockReturnValue({value: 'test-token'});
     await clearAdminSession();
+    expect(mocks.revokeSession).toHaveBeenCalledWith('test-token');
 
     expect(mocks.cookieSet).toHaveBeenCalledWith(
       ADMIN_COOKIE_NAME,
