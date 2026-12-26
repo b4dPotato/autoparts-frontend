@@ -12,6 +12,12 @@ const nextConfig = {
     imageSizes: [32, 48, 64, 96, 128, 160, 192, 256, 320, 384, 512],
   },
   serverExternalPackages: ['@node-rs/argon2'],
+  async redirects() {
+    // Only homepage aliases have equivalent content. Keep retired products as 404s.
+    return ['/', '/index.html', '/ua'].map(source => ({
+      source, destination: '/uk', permanent: true
+    }));
+  },
   async headers() {
     const policy = [
       "default-src 'self'",
