@@ -1,15 +1,15 @@
 'use client';
 
-import Link from 'next/link';
 import {useState, type CSSProperties} from 'react';
 import {localeLabels, locales, type Locale} from '@/i18n/routing';
 
 type LanguageSwitcherProps = {
   ariaLabel: string;
   locale: Locale;
+  paths: Record<Locale, string>;
 };
 
-export function LanguageSwitcher({ariaLabel, locale}: LanguageSwitcherProps) {
+export function LanguageSwitcher({ariaLabel, locale, paths}: LanguageSwitcherProps) {
   const currentIndex = Math.max(locales.indexOf(locale), 0);
   const [activeIndex, setActiveIndex] = useState(currentIndex);
 
@@ -21,10 +21,10 @@ export function LanguageSwitcher({ariaLabel, locale}: LanguageSwitcherProps) {
     >
       <span className="language-switcher__indicator" aria-hidden="true" />
       {locales.map((item, index) => (
-        <Link
+        <a
           key={item}
-          prefetch={false}
-          href={`/${item}`}
+          href={paths[item]}
+          hrefLang={item}
           className={`language-switcher__item ${index === activeIndex ? 'language-switcher__item--active' : ''}`}
           aria-current={item === locale ? 'page' : undefined}
           data-track="navigation_click"
@@ -36,7 +36,7 @@ export function LanguageSwitcher({ariaLabel, locale}: LanguageSwitcherProps) {
           onMouseLeave={() => setActiveIndex(currentIndex)}
         >
           {localeLabels[item]}
-        </Link>
+        </a>
       ))}
     </nav>
   );

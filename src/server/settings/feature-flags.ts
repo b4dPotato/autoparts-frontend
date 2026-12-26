@@ -32,3 +32,14 @@ export async function setLeadEmailNotificationsEnabled(enabled: boolean) {
       set: {enabled, updatedAt: new Date()}
     });
 }
+
+export async function getLeadFormVisibility() {
+  try {
+    return await isLeadEmailNotificationsEnabled();
+  } catch {
+    console.error(
+      'Lead request form was hidden because its feature flag could not be loaded.'
+    );
+    return false;
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "home": "Home",
+  "example": "Example request",
+  "ask": "Contact us",
+  "faq": "Common questions",
+  "vin": {
+    "label": "Parts by VIN",
+    "title": "Find auto parts by VIN in Ukraine | AutoParts UA",
+    "description": "Send your VIN and a short description to request a parts match. Learn where to find the VIN and how a part number or connector photo can help confirm fit.",
+    "heading": "Find the right auto parts by VIN",
+    "intro": "Cars of the same model and year can have different brakes, lights and electrical components. Send your VIN and tell us what needs replacing. A specialist will review the vehicle details and follow up about the fit.",
+    "cta": "Send my VIN",
+    "sample": "I need a heated left mirror with power folding. The housing is intact but the folding mechanism is broken. I can send a photo of the connector.",
+    "guide": "What to include in a parts request",
+    "steps": [
+      {
+        "title": "Find your VIN",
+        "text": "Look for field E on a Ukrainian vehicle registration certificate. Check all 17 characters against the number on the vehicle. Enter the code without uploading a photo of the document."
+      },
+      {
+        "title": "Identify the component",
+        "text": "For a mirror, specify whether you need the whole assembly, the glass or the cover. Describe left and right from the perspective of someone seated in the car facing forward."
+      },
+      {
+        "title": "Mention modifications",
+        "text": "If a previous owner swapped the engine or fitted different equipment, the original specification may no longer match. Include the number on the installed part or a photo of its mounts."
+      }
+    ],
+    "form": "Request a VIN match",
+    "hint": "Use the description to name the part and any features that distinguish it from similar versions. You can share photos through a messaging app.",
+    "placeholder": "For example, heated left mirror with an 8-pin connector",
+    "related": "Considering a part from a dismantled vehicle?",
+    "questions": [
+      {
+        "question": "Will I get an instant VIN lookup?",
+        "answer": "A specialist reviews your request and contacts you about the options. The form does not generate an automatic parts catalogue."
+      },
+      {
+        "question": "How does an OEM number help?",
+        "answer": "The VIN identifies the vehicle. An OEM number identifies a part in the manufacturer's catalogue. If you can read the old label, include the complete number with any suffix letters."
+      },
+      {
+        "question": "Can I start without a VIN?",
+        "answer": "Call or message us with the make, model, year and engine type. We may still need the VIN or a part number to confirm compatibility."
+      }
+    ]
+  },
+  "used": {
+    "label": "Used auto parts",
+    "title": "Used auto parts in Ukraine – Request a specific part | AutoParts UA",
+    "description": "Looking for a used headlight, mirror or body panel? Request a part and learn which photos, fittings and condition details to check before ordering.",
+    "heading": "Used auto parts in Ukraine",
+    "intro": "Tell us which part you need and how much wear you can accept. We look for parts from dismantled vehicles on request. Availability and condition must be confirmed for each individual part.",
+    "cta": "Request a used part",
+    "sample": "Looking for a right front xenon headlight with intact mounting tabs. I already have the ballast. Light surface scratches are fine.",
+    "guide": "How to compare used parts",
+    "steps": [
+      {
+        "title": "Check for damage",
+        "text": "For a headlight, request photos of the lens, housing and mounting tabs. For a door, look at the bottom seam, hinge area and inside face for corrosion or signs of repair."
+      },
+      {
+        "title": "Confirm what is included",
+        "text": "Does the door come with glass, wiring and a lock? For a mirror assembly, ask whether the cover, glass and folding mechanism are included."
+      },
+      {
+        "title": "Compare the total cost",
+        "text": "Check the markings, connectors and mounting points against the old part. Factor in any missing hardware, repainting and delivery before deciding between options."
+      }
+    ],
+    "form": "Request a used part",
+    "hint": "Enter your vehicle’s VIN. Mention that you want a used part, list the components you need and specify any damage you would rule out.",
+    "placeholder": "For example, used right headlight without ballast, all mounting tabs intact",
+    "related": "Need help identifying the right part first?",
+    "questions": [
+      {
+        "question": "Can I see photos of the actual part?",
+        "answer": "Message us with the angles you need. Before ordering, check whether photos of the specific part are available, including its identification label and any damage."
+      },
+      {
+        "question": "Will matching paint codes guarantee the same colour?",
+        "answer": "Sun exposure and previous repairs can change the shade. Ask for daylight photos and allow for the possibility of repainting the panel."
+      },
+      {
+        "question": "What should I ask about returns?",
+        "answer": "Before paying, confirm how to inspect the part on arrival, how much time you have to check it and who covers return shipping. Keep the agreed terms in writing."
+      }
+    ]
+  }
+}

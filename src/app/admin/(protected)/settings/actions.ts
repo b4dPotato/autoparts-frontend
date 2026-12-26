@@ -18,6 +18,7 @@ export async function updateLeadEmailNotificationsAction(formData: FormData) {
   securityEvent('notifications.changed');
   revalidatePath('/admin/settings');
   revalidatePath('/[locale]', 'page');
+  revalidatePath('/[locale]/[service]', 'page');
 }
 
 export async function updatePromotionAction(

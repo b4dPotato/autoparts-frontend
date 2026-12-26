@@ -4,6 +4,7 @@ import Script from 'next/script';
 import {adsId, gaId} from '@/lib/tracking/conversions';
 import '../globals.css';
 import {siteConfig} from '@/config/site';
+import {serviceKeys, servicePath} from '@/config/services';
 import {TrackingProvider} from '@/components/tracking-provider';
 import {isLocale, locales, type Locale} from '@/i18n/routing';
 
@@ -55,7 +56,7 @@ export default async function LocaleLayout({children, params}: LocaleLayoutProps
             window.gtag = function(){ window.dataLayer.push(arguments); };
             gtag('js', new Date());
             gtag('set', {
-              page_location: location.origin + '/${locale}',
+              page_location: location.origin + (${JSON.stringify(serviceKeys.map(key => servicePath(key, locale)))}.includes(location.pathname) ? location.pathname : '/${locale}'),
               page_referrer: '',
               allow_enhanced_conversions: false
             });

@@ -4,7 +4,7 @@ import {contactPhone} from '@/config/contacts';
 import {homeLanguages, siteConfig} from '@/config/site';
 import {getLocaleMessages} from '@/i18n/messages';
 import {isLocale, locales} from '@/i18n/routing';
-import {isLeadEmailNotificationsEnabled} from '@/server/settings/feature-flags';
+import {getLeadFormVisibility} from '@/server/settings/feature-flags';
 import {notFound} from 'next/navigation';
 
 type PageProps = {
@@ -109,15 +109,4 @@ export default async function Page({params}: PageProps) {
       />
     </>
   );
-}
-
-async function getLeadFormVisibility() {
-  try {
-    return await isLeadEmailNotificationsEnabled();
-  } catch {
-    console.error(
-      'Lead request form was hidden because its feature flag could not be loaded.'
-    );
-    return false;
-  }
 }
