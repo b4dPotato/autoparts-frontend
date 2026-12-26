@@ -7,6 +7,10 @@ const nextConfig = {
   allowedDevOrigins: ['192.168.1.101', '192.168.1.102'],
   reactStrictMode: true,
   poweredByHeader: false,
+  images: {
+    // Intermediate widths for high-DPR logos and two-column mobile cards.
+    imageSizes: [32, 48, 64, 96, 128, 160, 192, 256, 320, 384, 512],
+  },
   serverExternalPackages: ['@node-rs/argon2'],
   async headers() {
     const policy = [

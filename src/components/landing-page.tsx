@@ -134,7 +134,7 @@ function Header({ locale, messages }: LocalizedContentProps) {
             width={210}
             height={52}
             loading="eager"
-            sizes="(min-width: 1024px) 210px, (min-width: 640px) 190px, 150px"
+            sizes="clamp(150px, 16vw, 210px)"
             style={{ width: "clamp(150px, 16vw, 210px)", height: "auto" }}
             className="object-contain"
           />
@@ -510,7 +510,7 @@ function Categories({ messages }: { messages: AppMessages }) {
                     fill
                     loading="lazy"
                     fetchPriority="low"
-                    sizes="(min-width: 1280px) 300px, (min-width: 768px) calc(25vw - 24px), calc(50vw - 26px)"
+                    sizes="(min-width: 1344px) 308px, (min-width: 1024px) calc(25vw - 28px), (min-width: 768px) calc(25vw - 21px), (min-width: 640px) calc(50vw - 30px), calc(50vw - 26px)"
                     className="category-catalog-card__image object-cover transition duration-500 ease-out group-hover:scale-105"
                   />
                   <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent_52%,rgba(5,8,13,0.54)_100%)]" />

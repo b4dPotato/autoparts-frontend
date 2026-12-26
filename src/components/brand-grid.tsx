@@ -109,7 +109,7 @@ function BrandGroup({
                   width={150}
                   height={64}
                   fetchPriority="low"
-                  sizes="(min-width: 640px) 190px, (min-width: 430px) 164px, calc(50vw - 50px)"
+                  sizes={logoSizes(brand)}
                   className={`h-14 w-full max-w-[164px] object-contain transition duration-300 group-hover:scale-[1.04] sm:h-16 sm:max-w-[190px] ${logoTreatmentClass(brand)}`}
                 />
                 <span className="mt-2 text-sm font-medium leading-tight text-white sm:text-base">
@@ -122,6 +122,13 @@ function BrandGroup({
       </ul>
     </div>
   );
+}
+
+function logoSizes(brand: VehicleBrand) {
+  if (brand.logo.endsWith(".svg")) return undefined;
+  // object-contain limits raster logos by height, even in wide cards.
+  const ratio = brand.logoAspectRatio ?? 4 / 3;
+  return `(min-width: 640px) ${Math.ceil(64 * ratio)}px, ${Math.ceil(56 * ratio)}px`;
 }
 
 function logoTreatmentClass(brand: VehicleBrand) {

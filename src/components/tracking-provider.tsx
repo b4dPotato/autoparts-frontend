@@ -77,10 +77,19 @@ export function TrackingProvider() {
       sendHeartbeat(activeDuration.current);
     };
 
+    // Both pagehide and visibilitychange can fire during one navigation.
+    let beaconQueued = false;
+    const flushActiveTime = () => {
+      if (beaconQueued) return;
+      commitActiveTime();
+      beaconQueued = sendHeartbeatBeacon(activeDuration.current);
+    };
+
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') {
+        beaconQueued = false;
         void initializeTracking(true).then((result) => {
-          if (!result.ok) return;
+          if (!result.ok || document.visibilityState !== 'visible') return;
           if (result.created) {
             activeDuration.current = 0;
             sessionStorage.setItem(ACTIVE_STORAGE_KEY, '0');
@@ -88,14 +97,8 @@ export function TrackingProvider() {
           activeSince.current = performance.now();
         });
       } else {
-        commitActiveTime();
-        sendHeartbeatBeacon(activeDuration.current);
+        flushActiveTime();
       }
-    };
-
-    const handlePageHide = () => {
-      commitActiveTime();
-      sendHeartbeatBeacon(activeDuration.current);
     };
 
     const handleTrackedClick = (event: MouseEvent) => {
@@ -116,13 +119,13 @@ export function TrackingProvider() {
     const interval = window.setInterval(heartbeat, HEARTBEAT_INTERVAL_MS);
     document.addEventListener('visibilitychange', handleVisibility);
     document.addEventListener('click', handleTrackedClick);
-    window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('pagehide', flushActiveTime);
 
     return () => {
       window.clearInterval(interval);
       document.removeEventListener('visibilitychange', handleVisibility);
       document.removeEventListener('click', handleTrackedClick);
-      window.removeEventListener('pagehide', handlePageHide);
+      window.removeEventListener('pagehide', flushActiveTime);
     };
   }, []);
 

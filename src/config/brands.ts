@@ -1,6 +1,7 @@
 export type VehicleBrand = {
   name: string;
   logo: string;
+  logoAspectRatio?: number;
   logoTreatment?: "light";
 };
 
@@ -8,16 +9,16 @@ const brandLogoPath = (slug: string) => `/assets/brands/${slug}.svg`;
 const fullBrandLogoPath = (slug: string) => `/assets/brands/full/${slug}.png`;
 
 export const passengerVehicleBrands: VehicleBrand[] = [
-  { name: "Volkswagen", logo: fullBrandLogoPath("volkswagen-generated") },
-  { name: "Audi", logo: fullBrandLogoPath("audi-generated-v2") },
+  { name: "Volkswagen", logo: fullBrandLogoPath("volkswagen-generated"), logoAspectRatio: 1 },
+  { name: "Audi", logo: fullBrandLogoPath("audi-generated-v2"), logoAspectRatio: 1024 / 509 },
   { name: "Renault", logo: fullBrandLogoPath("renault") },
-  { name: "BMW", logo: fullBrandLogoPath("bmw-generated") },
-  { name: "Nissan", logo: fullBrandLogoPath("nissan") },
+  { name: "BMW", logo: fullBrandLogoPath("bmw-generated"), logoAspectRatio: 1 },
+  { name: "Nissan", logo: fullBrandLogoPath("nissan"), logoAspectRatio: 640 / 426 },
   { name: "Škoda", logo: fullBrandLogoPath("skoda") },
   { name: "Ford", logo: fullBrandLogoPath("ford") },
   { name: "Hyundai", logo: fullBrandLogoPath("hyundai") },
   { name: "Mercedes-Benz", logo: fullBrandLogoPath("mercedes-benz") },
-  { name: "Toyota", logo: fullBrandLogoPath("toyota") },
+  { name: "Toyota", logo: fullBrandLogoPath("toyota"), logoAspectRatio: 640 / 426 },
   { name: "Opel", logo: fullBrandLogoPath("opel") },
   { name: "Kia", logo: brandLogoPath("kia"), logoTreatment: "light" },
   { name: "Mazda", logo: fullBrandLogoPath("mazda") },
